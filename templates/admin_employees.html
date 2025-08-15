@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Admin · Employees</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="/static/css/style.css" rel="stylesheet">
+  <style>
+    /* light helpers in case your global CSS is minimal */
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+    .toolbar { display: grid; gap: 12px; grid-template-columns: 1fr auto; align-items: start; margin-bottom: 16px;}
+    .toolbar .left, .toolbar .right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .input, input[type="text"], input[type="search"], select { padding: 8px 10px; border: 1px solid #cfd6e0; border-radius: 8px; }
+    .btn { padding: 8px 12px; border: 1px solid #cfd6e0; border-radius: 8px; background:#fff; cursor: pointer; }
+    .btn.primary { background:#0d6efd; color:#fff; border-color:#0d6efd; }
+    .btn.secondary { background:#f4f6f8; }
+    .table-wrap { overflow-x: auto; border:1px solid #e6e9ef; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #eef1f6; white-space: nowrap; }
+    th { background:#f8fafc; text-align: left; position: sticky; top: 0; z-index: 1; }
+    td input.inline { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #e1e7ef; border-radius: 6px; }
+    .muted { color:#6b7280; }
+    .status { font-size: 12px; color:#6b7280; }
+    .pagination { display:flex; gap:8px; align-items:center; margin-top: 12px; flex-wrap: wrap; }
+    .pill { padding: 2px 8px; border: 1px solid #e1e7ef; border-radius: 999px; font-size: 12px; }
+    .grow { flex: 1 1 auto; }
+    .row-actions { display:flex; gap:6px; align-items:center; }
+    @media (max-width: 900px){
+      .toolbar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+      <h1 style="margin:0; font-size:20px;">Employees</h1>
+      <nav style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn secondary" href="{{ url_for('admin_home') }}">Admin Home</a>
+        <a class="btn secondary" href="{{ url_for('admin_rates') }}">Rates</a>
+        <a class="btn secondary" href="{{ url_for('admin_allowances') }}">Allowances</a>
+        <a class="btn secondary" href="{{ url_for('admin_paycycles') }}">Paycycles</a>
+        <a class="btn secondary" href="{{ url_for('admin_audit') }}">Audit</a>
+      </nav>
+    </header>
+
+    <div class="toolbar">
+      <div class="left">
+        <form class="grow" action="{{ url_for('admin_employees') }}" method="get" style="display:flex; gap:8px;">
+          <input class="input grow" type="search" name="q" value="{{ q or '' }}" placeholder="Search ID, name, or TRN…">
+          <button class="btn primary" type="submit">Search</button>
+        </form>
+
+        <!-- Client-side slicers for the visible page -->
+        <select id="unit-filter" class="input">
+          <option value="">Unit (all)</option>
+          {% set units = (employees | map(attribute='Unit') | list) %}
+          {% for u in units|unique if (u or '').strip() %}
+          <option value="{{ u|e }}">{{ u }}</option>
+          {% endfor %}
+        </select>
+        <select id="paygroup-filter" class="input">
+          <option value="">Paygroup (all)</option>
+          {% set pgs = (employees | map(attribute='Paygroup') | list) %}
+          {% for p in pgs|unique if (p or '').strip() %}
+          <option value="{{ p|e }}">{{ p }}</option>
+          {% endfor %}
+        </select>
+        <span class="status" id="filter-count"></span>
+      </div>
+
+      <div class="right">
+        <!-- Upload CSV -->
+        <form action="{{ url_for('upload_employees') }}" method="post" enctype="multipart/form-data" style="display:flex; gap:8px; align-items:center;">
+          <input class="input" type="file" name="file" accept=".csv" required>
+          <button class="btn">Upload CSV</button>
+        </form>
+
+        <!-- Quick add (ID/Name/TRN) -->
+        <button class="btn" id="btn-add">Add Employee</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="emp-table">
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>TRN (editable)</th>
+            <th>Name (editable)</th>
+            <th>Job Post No</th>
+            <th>Job Title</th>
+            <th>Unit</th>
+            <th>Paygroup</th>
+            <th class="muted">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in employees %}
+          <tr data-emp="{{ e['Employee ID']|e }}">
+            <td class="empid">{{ e['Employee ID'] }}</td>
+            <td>
+              <input class="inline trn" type="text" value="{{ e['TRN'] or '' }}" placeholder="TRN">
+            </td>
+            <td>
+              <input class="inline name" type="text" value="{{ e['Name'] or '' }}" placeholder="Name">
+            </td>
+            <td class="jobpost">{{ e['Job Post No'] or '' }}</td>
+            <td class="jobtitle">{{ e['Job Title'] or '' }}</td>
+            <td class="unit">{{ e['Unit'] or '' }}</td>
+            <td class="paygroup">{{ e['Paygroup'] or '' }}</td>
+            <td class="row-actions">
+              <button class="btn secondary btn-save">Save</button>
+              <span class="status result"></span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <span class="pill">Total: {{ total }}</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        {% if page > 1 %}
+          <a class="btn" href="{{ url_for('admin_employees', q=q, page=page-1) }}">← Prev</a>
+        {% else %}
+          <button class="btn" disabled>← Prev</button>
+        {% endif %}
+
+        <span class="pill">Page {{ page }} / {{ pages }}</span>
+
+        {% if page < pages %}
+          <a class="btn" href="{{ url_for('admin_employees', q=q, page=page+1) }}">Next →</a>
+        {% else %}
+          <button class="btn" disabled>Next →</button>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Add modal -->
+    <dialog id="add-modal">
+      <form method="dialog" id="add-form" style="min-width: 320px;">
+        <h3 style="margin-top:0;">Add Employee</h3>
+        <div style="display:grid; gap:10px;">
+          <label>Employee ID
+            <input class="input" type="text" id="add-id" required>
+          </label>
+          <label>Name
+            <input class="input" type="text" id="add-name" required>
+          </label>
+          <label>TRN
+            <input class="input" type="text" id="add-trn">
+          </label>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+          <button class="btn" value="cancel">Cancel</button>
+          <button class="btn primary" id="add-submit" value="default">Add</button>
+        </div>
+        <p class="status" id="add-status"></p>
+      </form>
+    </dialog>
+  </div>
+
+  <script>
+    (function(){
+      const $ = s => document.querySelector(s);
+      const $$ = s => [...document.querySelectorAll(s)];
+      function toast(msg){ console.log(msg); }
+
+      // Inline save (TRN, Name only)
+      $$('#emp-table .btn-save').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const tr  = e.target.closest('tr');
+          const id  = tr.dataset.emp;
+          const trn = tr.querySelector('input.trn').value.trim();
+          const name= tr.querySelector('input.name').value.trim();
+          const out = tr.querySelector('.result');
+
+          // Save TRN then Name; backend only allows those 2 fields
+          out.textContent = 'Saving…';
+          try {
+            if (trn !== undefined){
+              await fetch('{{ url_for("admin_employees_update") }}', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ employee_id: id, field: 'TRN', value: trn })
+              });
+            }
+            if (name !== undefined){
+              await fetch('{{ url_for("admin_employees_update") }}', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ employee_id: id, field: 'Name', value: name })
+              });
+            }
+            out.textContent = 'Saved ✓';
+            setTimeout(()=> out.textContent='', 1500);
+          } catch(err){
+            out.textContent = 'Error saving';
+            console.warn(err);
+          }
+        });
+      });
+
+      // Client-side slicers for current page
+      const unitSel = $('#unit-filter');
+      const pgSel   = $('#paygroup-filter');
+      const rows    = $$('#emp-table tbody tr');
+      function applyFilters(){
+        const u = (unitSel.value || '').toLowerCase();
+        const p = (pgSel.value || '').toLowerCase();
+        let shown = 0;
+        rows.forEach(tr => {
+          const unit = (tr.querySelector('.unit')?.textContent || '').toLowerCase();
+          const pg   = (tr.querySelector('.paygroup')?.textContent || '').toLowerCase();
+          const okU = !u || unit === u;
+          const okP = !p || pg === p;
+          tr.style.display = (okU && okP) ? '' : 'none';
+          if (okU && okP) shown++;
+        });
+        $('#filter-count').textContent = shown ? `${shown} shown` : '0 shown';
+      }
+      unitSel.addEventListener('change', applyFilters);
+      pgSel.addEventListener('change', applyFilters);
+      applyFilters();
+
+      // Add modal
+      const addModal = $('#add-modal');
+      $('#btn-add').addEventListener('click', () => addModal.showModal());
+      $('#add-submit').addEventListener('click', async (e) => {
+        e.preventDefault();
+        const id = $('#add-id').value.trim();
+        const name = $('#add-name').value.trim();
+        const trn = $('#add-trn').value.trim();
+        const status = $('#add-status');
+        if (!id || !name){
+          status.textContent = 'Employee ID and Name are required.';
+          return;
+        }
+        status.textContent = 'Adding…';
+        try{
+          const res = await fetch('{{ url_for("admin_employees_add") }}', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ employee_id:id, name, trn })
+          });
+          const js = await res.json();
+          if (!js.ok){
+            status.textContent = js.error || 'Failed.';
+          } else {
+            status.textContent = 'Added ✓ — reload to see row.';
+            setTimeout(()=> addModal.close(), 800);
+          }
+        }catch(err){
+          status.textContent = 'Error adding.';
+          console.warn(err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

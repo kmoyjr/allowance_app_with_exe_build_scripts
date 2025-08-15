@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h2>Admin</h2>
+<ul class="nav-cards">
+  <li><a class="card" href="{{ url_for('admin_employees') }}"><h3>Employees</h3><p>Upload, search & edit</p></a></li>
+  <li><a class="card" href="{{ url_for('admin_rates') }}"><h3>Rates</h3><p>Upload & edit</p></a></li>
+  <li><a class="card" href="{{ url_for('admin_allowances') }}"><h3>Allowances</h3><p>Upload, edit, delete</p></a></li>
+  <li><a class="card" href="{{ url_for('admin_paycycles') }}"><h3>Paycycles</h3><p>Upload & view</p></a></li>
+  <li><a class="card" href="{{ url_for('admin_import') }}"><h3>Import export.csv</h3><p>Preview & load</p></a></li>
+  <li><a class="card" href="{{ url_for('admin_import_simple') }}"><h3>Simple Import</h3><p>CSV/XLSX quick load</p></a></li>
+  <li><a class="card" href="{{ url_for('admin_config') }}"><h3>Settings</h3><p>Autosave interval</p></a></li>
+  <li><a class="card" href="{{ url_for('admin_audit') }}"><h3>Audit Log</h3><p>Who changed what</p></a></li>
+  <div class="card">
+    <h3>Restore from Audit</h3>
+    <p>Rebuild a workspace from audit log rows (rows we recorded when you added entries).</p>
+    <a class="button" href="{{ url_for('admin_restore') }}">Open restore tool</a>
+  </div>
+  
+</ul>
+{% endblock %}

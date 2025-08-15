@@ -1,0 +1,183 @@
+{
+  "rows": [
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "4106.84",
+      "allowance_type": "ET002",
+      "hours": "45",
+      "occurrences": "",
+      "rate": "8213.68",
+      "amount": "369615.60",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06"
+      ]
+    },
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "",
+      "allowance_type": "EN003",
+      "hours": "",
+      "occurrences": "3",
+      "rate": "950.00",
+      "amount": "2850.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06"
+      ]
+    },
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "",
+      "allowance_type": "EN003",
+      "hours": "",
+      "occurrences": "3",
+      "rate": "950.00",
+      "amount": "2850.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06"
+      ]
+    },
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "",
+      "allowance_type": "EN007",
+      "hours": "",
+      "occurrences": "3",
+      "rate": "950.00",
+      "amount": "2850.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06"
+      ]
+    },
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "",
+      "allowance_type": "EN005",
+      "hours": "",
+      "occurrences": "3",
+      "rate": "950.00",
+      "amount": "2850.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06"
+      ]
+    },
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "",
+      "allowance_type": "EN005",
+      "hours": "",
+      "occurrences": "3",
+      "rate": "950.00",
+      "amount": "2850.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06"
+      ]
+    },
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "",
+      "allowance_type": "ET036",
+      "hours": "45",
+      "occurrences": "",
+      "rate": "16.65",
+      "amount": "749.25",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06"
+      ]
+    },
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "",
+      "allowance_type": "ET038",
+      "hours": "45",
+      "occurrences": "",
+      "rate": "25.00",
+      "amount": "1125.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06"
+      ]
+    },
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "",
+      "allowance_type": "EN009",
+      "hours": "",
+      "occurrences": "3",
+      "rate": "1170.00",
+      "amount": "3510.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06"
+      ]
+    }
+  ],
+  "meta": {
+    "work_total_ms": 314369,
+    "paycycle": "",
+    "work_last_saved_at": "2025-08-15T03:39:46.723Z",
+    "server_saved_at": "2025-08-14T22:39:46-05:00",
+    "server_saved_by": "info@inovotechjm.com",
+    "last_unload": 1755229186723
+  }
+}

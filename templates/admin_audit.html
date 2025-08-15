@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Admin · Audit Log{% endblock %}
+{% block content %}
+<h2>Audit Log</h2>
+
+<form class="toolbar" method="get" action="{{ url_for('admin_audit') }}">
+  <input type="text" name="q" placeholder="Search…" value="{{ q or '' }}">
+  <select name="user" title="User">
+    <option value="">All users</option>
+    {% for u in users %}
+      <option value="{{ u }}" {% if user_val==u %}selected{% endif %}>{{ u }}</option>
+    {% endfor %}
+  </select>
+  <select name="section" title="Section">
+    <option value="">All sections</option>
+    {% for s in sections %}
+      <option value="{{ s }}" {% if section_val==s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <select name="action" title="Action">
+    <option value="">All actions</option>
+    {% for a in actions %}
+      <option value="{{ a }}" {% if action_val==a %}selected{% endif %}>{{ a }}</option>
+    {% endfor %}
+  </select>
+
+  <label>From</label>
+  <input type="date" name="dfrom" value="{{ dfrom or '' }}">
+  <label>To</label>
+  <input type="date" name="dto" value="{{ dto or '' }}">
+
+  <label>Per page</label>
+  <input type="number" name="per_page" min="10" max="500" value="{{ per_page }}">
+
+  <button type="submit">Apply</button>
+  {% if q or user_val or section_val or action_val or dfrom or dto %}
+    <a class="button-link" href="{{ url_for('admin_audit') }}">Clear</a>
+  {% endif %}
+  <a class="button-link"
+     href="{{ url_for('admin_audit_csv',
+                      q=q, user=user_val, section=section_val, action=action_val,
+                      dfrom=dfrom, dto=dto) }}">
+    Download CSV
+  </a>
+</form>
+
+<p class="muted">Showing {{ rows|length }} of {{ total }} records. Page {{ page }} / {{ pages }}.</p>
+
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>{% for h in headers %}<td>{{ r.get(h,'') }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="toolbar">
+  {% set prev = page-1 if page>1 else 1 %}
+  {% set next = page+1 if page<pages else pages %}
+  <a class="button-link"
+     href="{{ url_for('admin_audit',
+                      q=q, user=user_val, section=section_val, action=action_val,
+                      dfrom=dfrom, dto=dto, page=prev, per_page=per_page) }}">Prev</a>
+  <span>Page {{ page }} / {{ pages }}</span>
+  <a class="button-link"
+     href="{{ url_for('admin_audit',
+                      q=q, user=user_val, section=section_val, action=action_val,
+                      dfrom=dfrom, dto=dto, page=next, per_page=per_page) }}">Next</a>
+</div>
+{% endblock %}

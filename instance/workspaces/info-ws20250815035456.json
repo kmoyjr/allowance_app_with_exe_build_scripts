@@ -1,0 +1,27 @@
+{
+  "rows": [
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "4106.84",
+      "allowance_type": "ET036",
+      "hours": "56",
+      "occurrences": "",
+      "rate": "16.65",
+      "amount": "932.40",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": []
+    }
+  ],
+  "meta": {
+    "work_total_ms": 664211,
+    "paycycle": "",
+    "work_last_saved_at": "2025-08-15T04:06:15.672Z",
+    "last_unload": 1755230775672,
+    "server_saved_at": "2025-08-14T23:06:15-05:00",
+    "server_saved_by": "info@inovotechjm.com"
+  }
+}

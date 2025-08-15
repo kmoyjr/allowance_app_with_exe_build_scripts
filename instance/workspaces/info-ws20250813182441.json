@@ -1,0 +1,36 @@
+{
+  "rows": [
+    {
+      "emp_id": "PN153",
+      "trn": "102003777",
+      "name": "Garth Agostnetho Sukanho Nicholson",
+      "base_rate": "3629.85",
+      "allowance_type": "ETSAT",
+      "hours": "",
+      "occurrences": "10",
+      "rate": "3839.77",
+      "amount": "",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-10",
+        "2025-08-11",
+        "2025-08-12",
+        "2025-08-13",
+        "2025-08-14"
+      ]
+    }
+  ],
+  "meta": {
+    "paycycle": "",
+    "work_last_saved_at": "2025-08-13T18:25:12.845Z",
+    "server_saved_at": "2025-08-13T13:25:12-05:00",
+    "server_saved_by": "info@inovotechjm.com"
+  }
+}

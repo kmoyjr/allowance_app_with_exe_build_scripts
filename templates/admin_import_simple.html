@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Admin · Simple Import{% endblock %}
+{% block content %}
+<h2>Simple Import</h2>
+<p class="muted">Upload CSV/XLSX with columns: <code>Employee ID</code>, <code>Allowance Type</code>, <code>Amount</code> (non-calculated).</p>
+{% if err %}<div class="error">{{ err }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".csv, .xlsx, .xls" required>
+  <button type="submit">Parse & Preview</button>
+</form>
+{% endblock %}

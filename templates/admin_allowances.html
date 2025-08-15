@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Admin · Allowances{% endblock %}
+{% block content %}
+<h2>Allowances</h2>
+
+<form class="toolbar" method="get" action="{{ url_for('admin_allowances') }}">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by code/description/export code">
+  <button type="submit">Search</button>
+  {% if q %}<a class="button-link" href="{{ url_for('admin_allowances') }}">Clear</a>{% endif %}
+  <form class="upload-inline" action="{{ url_for('upload_allowances') }}" method="post" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".csv" required>
+    <button type="submit">Upload CSV</button>
+  </form>
+</form>
+
+<h3>Add allowance</h3>
+<div class="inline-add">
+  <input id="alw-new-type" placeholder="Allowance Type (code)">
+  <input id="alw-new-desc" placeholder="Description">
+  <select id="alw-new-mode">
+    <option value="">(mode)</option>
+    <option value="per_hour">per_hour</option>
+    <option value="per_day">per_day</option>
+  </select>
+  <input id="alw-new-mult" placeholder="Multiplier">
+  <input id="alw-new-day" placeholder="DayRate">
+  <input id="alw-new-export" placeholder="ExportCode">
+  <select id="alw-new-phf" title="PerHourFormula">
+    <option value="mult_x_base">mult_x_base</option>
+    <option value="mult_only">mult_only</option>
+  </select>
+  <button id="alw-add-btn">Add</button>
+</div>
+
+<div class="table-wrapper">
+  <table id="alw-table">
+    <thead>
+      <tr>
+        <th>Allowance Type</th><th>Description</th><th>Mode</th><th>Multiplier</th><th>DayRate</th><th>ExportCode</th><th>PerHourFormula</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in allowances %}
+      <tr data-code="{{ a['Allowance Type'] }}">
+        <td>{{ a['Allowance Type'] }}</td>
+        <td><input class="alw-edit" data-field="Description" value="{{ a['Description'] }}"></td>
+        <td><input class="alw-edit" data-field="Mode" value="{{ a['Mode'] }}"></td>
+        <td><input class="alw-edit" data-field="Multiplier" value="{{ a['Multiplier'] }}"></td>
+        <td><input class="alw-edit" data-field="DayRate" value="{{ a['DayRate'] }}"></td>
+        <td><input class="alw-edit" data-field="ExportCode" value="{{ a['ExportCode'] }}"></td>
+        <td><input class="alw-edit" data-field="PerHourFormula" value="{{ a.get('PerHourFormula','') }}"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin_allowances.js') }}"></script>
+{% endblock %}

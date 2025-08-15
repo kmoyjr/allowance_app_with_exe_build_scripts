@@ -1,0 +1,26 @@
+{
+  "rows": [
+    {
+      "emp_id": "PR603",
+      "trn": "111156840",
+      "name": "Danielle Lauren Riley",
+      "base_rate": "3541.32",
+      "allowance_type": "EN003",
+      "hours": "",
+      "occurrences": "16",
+      "rate": "950.00",
+      "amount": "15200.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": []
+    }
+  ],
+  "meta": {
+    "paycycle": "",
+    "work_last_saved_at": "2025-08-15T04:40:31.405Z",
+    "server_saved_at": "2025-08-14T23:40:31-05:00",
+    "server_saved_by": "info@inovotechjm.com",
+    "work_total_ms": 30606
+  }
+}

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Rostered Duty</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --blue: #0b63c7;
+      --blue-600:#0b63c7;
+      --blue-700:#0a57ad;
+      --bg: #f7f9fc;
+      --card:#ffffff;
+      --text:#1b2430;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font:14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color:var(--text); background:var(--bg);
+    }
+    header{
+      background:var(--blue);
+      color:#fff;
+      padding:14px 18px;
+      display:flex; align-items:center; justify-content:space-between;
+      position:sticky; top:0; z-index:10;
+      box-shadow:0 2px 6px rgba(0,0,0,.1);
+    }
+    header h1{margin:0;font-size:18px;font-weight:600}
+    .wrap{max-width:1200px;margin:18px auto;padding:0 16px}
+    .card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; box-shadow:0 6px 20px rgba(0,0,0,.04)}
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:end}
+    label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px}
+    input[type="text"], input[type="month"], input[type="number"], select{
+      height:36px; padding:6px 10px; border:1px solid var(--border); border-radius:8px; background:#fff; min-width:160px;
+    }
+    input[readonly]{background:#f3f4f6}
+    .btn{
+      height:36px; padding:0 12px; border-radius:8px; border:1px solid transparent; cursor:pointer; background:#fff;
+    }
+    .btn.primary{background:var(--blue-600); color:#fff}
+    .btn.primary:hover{background:var(--blue-700)}
+    .btn.outline{border-color:var(--border); background:#fff}
+    .btn.ghost{background:transparent; color:var(--blue-600)}
+    .toolbar{display:flex; gap:8px; flex-wrap:wrap}
+    .section-title{margin:18px 0 8px; font-weight:600}
+    .day-header{margin:14px 0 8px; font-weight:600}
+    .entry-row{display:flex; gap:10px; margin:6px 0; align-items:center; flex-wrap:wrap}
+    .entry-row .result{min-width:210px; color:var(--muted)}
+    .badge{display:inline-block; padding:2px 8px; border-radius:999px; background:#eef2ff; color:#3730a3; font-size:12px}
+    #spinner{display:none; font-weight:600}
+    .hr{height:1px;background:var(--border); margin:16px 0}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Rostered Duty</h1>
+    <div class="toolbar">
+      <button id="saveDraft" class="btn outline">💾 Save Draft</button>
+      <button id="loadDraft" class="btn outline">⤓ Load Draft</button>
+      <a href="/" class="btn ghost">Allowance App</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Filter: Unit</label>
+          <select id="unitFilter">
+            <option value="">All Units</option>
+          </select>
+        </div>
+        <div>
+          <label>Filter: Paygroup</label>
+          <select id="paygroupFilter">
+            <option value="">All Paygroups</option>
+          </select>
+        </div>
+        <div>
+          <label>Work Month (arrears)</label>
+          <input type="month" id="workMonth">
+        </div>
+        <div>
+          <label>Current Paycycle</label>
+          <select id="paycycleSel"></select>
+        </div>
+        <div>
+          <label>Paycycle Start</label>
+          <input type="text" id="paycycleStart" readonly>
+        </div>
+        <div>
+          <label>Paycycle End</label>
+          <input type="text" id="paycycleEnd" readonly>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <div class="toolbar">
+          <button id="btnGenerate" class="btn primary">Generate Month</button>
+          <button id="btnCalcAll" class="btn outline">Recompute (Calculate All)</button>
+          <button id="btnReload" class="btn outline">Reload Employees & Rates</button>
+          <button id="btnExport" class="btn outline">Export CSV</button>
+          <input type="file" id="importCsv" accept=".csv,text/csv" hidden>
+          <button type="button" id="btnImport" class="btn outline">⬆️ Import CSV</button>
+          <span id="spinner">Please wait…</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="section-title">Entries</div>
+      <datalist id="idSuggestions"></datalist>
+      <datalist id="trnSuggestions"></datalist>
+      <datalist id="nameSuggestions"></datalist>
+      <datalist id="unitSuggestions"></datalist>
+      <datalist id="paygroupSuggestions"></datalist>
+
+      <div id="rosterContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Config / State ----------
+    const USER_ID = "{{ (user.email if user and user.email) or '' }}"; // from Flask login
+    let EMPLOYEES = []; // {trn,id,name,unit,grade,paygroup}
+    let PAYCYCLES = []; // from main app /api/paycycles
+
+    // Client-side rate table (for inferring day-type from Grade+Rate on old imports)
+    const CLIENT_RATE_TABLE = {
+      "HPC/MO 1": {"Weekday":1477.14, "Saturday":1920.29, "Sunday & PH":1994.15},
+      "HPC/MO 2": {"Weekday":1726.53, "Saturday":2244.49, "Sunday & PH":2330.82},
+      "HPC/MO 3": {"Weekday":2006.07, "Saturday":2607.89, "Sunday & PH":2708.19},
+      "Medical Intern": {"Weekday":1083.79, "Saturday":1408.93, "Sunday & PH":1463.12},
+      "Senior House Officer": {"Weekday":1354.74, "Saturday":1761.16, "Sunday & PH":1828.90},
+      "Locum Intern": {"Weekday":2006.07, "Saturday":2607.89, "Sunday & PH":2708.19},
+    };
+    // Auto-restore control
+    const AUTO_RESTORE = false; // ← #1: start clean by default. Flip to true for auto-restore (#2).
+
+
+    // ---------- Helpers ----------
+    const $  = s => document.querySelector(s);
+    const $$ = s => [...document.querySelectorAll(s)];
+
+    function lastMonthValueISO(){
+      const d = new Date();
+      d.setMonth(d.getMonth()-1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,'0');
+      return `${y}-${m}`;
+    }
+    function unique(list){
+      return [...new Set(list.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+    }
+    function ymd(d){ const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`; }
+    function normalizeHeader(h){ return String(h||'').replace(/^\uFEFF/,'').trim().toLowerCase(); }
+    function toNum(x){ const n = Number(String(x||'').replace(/[^\d.-]/g,'')); return isFinite(n)?n:null; }
+    function pick(o, keys){ for(const k of keys){ const v=o[k.toLowerCase()]; if(v!=null && String(v).trim()!=='') return v; } return ''; }
+    function parseDateFlex(s){
+      if (!s) return null;
+      s = String(s).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)){ const d=new Date(s+'T00:00'); return isNaN(d)?null:d; }
+      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); // dd/mm/yyyy
+      if (m){ const d=new Date(Number(m[3]), Number(m[2])-1, Number(m[1])); return isNaN(d)?null:d; }
+      return null;
+    }
+    function firstOfPaycycle(pcText){ try{ const d=new Date('1 '+pcText); return isNaN(d)?null:d; }catch{ return null; } }
+    function normalizeDate(s){
+      // Accept YYYY-MM-DD or dd/mm/yyyy → ISO
+      const iso = s.match(/^\d{4}-\d{2}-\d{2}$/);
+      if (iso) return s;
+      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m){ const d=new Date(Number(m[3]), Number(m[2])-1, Number(m[1])); return isNaN(d)?null:ymd(d); }
+      return null;
+    }
+
+    // ---------- UI builders ----------
+    function buildDay(dateISO){
+      const dow = new Date(dateISO+'T00:00:00').toLocaleDateString(undefined,{ weekday:'long' });
+      const h3 = document.createElement('h3'); h3.className='day-header'; h3.textContent = `${dateISO} (${dow})`;
+      const box = document.createElement('div'); box.id = 'entries-'+dateISO;
+      const btn = document.createElement('button'); btn.type='button'; btn.className='btn outline'; btn.textContent='Add Entry';
+      btn.onclick = () => addRow(box, dateISO);
+      return [h3, box, btn];
+    }
+
+    function populateRowFromEmployee(row, emp){
+      row.querySelector('[name=unit]').value     = emp.unit || '';
+      row.querySelector('[name=paygroup]').value = emp.paygroup || '';
+      row.querySelector('[name=trn]').value      = emp.trn || '';
+      row.querySelector('[name=id]').value       = emp.id || '';
+      row.querySelector('[name=name]').value     = emp.name || '';
+      row.querySelector('[name=grade]').value    = emp.grade || '';
+      applyRowFilter();
+    }
+
+    function applyRowFilter(){
+      const fUnit = $('#unitFilter').value;
+      const fPG   = $('#paygroupFilter').value;
+      $$('.entry-row').forEach(row=>{
+        const u  = row.querySelector('[name=unit]')?.value || '';
+        const pg = row.querySelector('[name=paygroup]')?.value || '';
+        const okU = !fUnit || u===fUnit;
+        const okP = !fPG   || pg===fPG;
+        row.style.display = (okU && okP) ? '' : 'none';
+      });
+    }
+
+    function refreshDatalists(){
+      const fUnit = $('#unitFilter').value;
+      const fPG   = $('#paygroupFilter').value;
+
+      const lists = {
+        trn: $('#trnSuggestions'),
+        id: $('#idSuggestions'),
+        name: $('#nameSuggestions'),
+        unit: $('#unitSuggestions'),
+        paygroup: $('#paygroupSuggestions')
+      };
+      Object.values(lists).forEach(dl => dl.innerHTML='');
+
+      EMPLOYEES.forEach(e=>{
+        if (fUnit && e.unit !== fUnit) return;
+        if (fPG && (e.paygroup||'') !== fPG) return;
+        const add = (dl,val) => { const o=document.createElement('option'); o.value=val||''; dl.appendChild(o); };
+        add(lists.trn, e.trn); add(lists.id, e.id); add(lists.name, e.name);
+        add(lists.unit, e.unit); add(lists.paygroup, e.paygroup||'');
+      });
+    }
+
+    // ---------- Fetch bootstrap ----------
+    async function fetchSuggestions(){
+      const r = await fetch('/roster/api/suggestions');
+      const js = await r.json();
+      EMPLOYEES = js.map(e=>({
+        trn: e.trn||'',
+        id: e.id||'',
+        name: e.name||'',
+        unit: e.unit||'',
+        grade: e.grade||'UNKNOWN',
+        paygroup: e.paygroup||e.Paygroup||''
+      }));
+      const unitSel = $('#unitFilter');
+      const pgSel   = $('#paygroupFilter');
+      unitSel.innerHTML = '<option value="">All Units</option>' + unique(EMPLOYEES.map(e=>e.unit)).map(u=>`<option>${u}</option>`).join('');
+      pgSel.innerHTML   = '<option value="">All Paygroups</option>' + unique(EMPLOYEES.map(e=>e.paygroup)).map(p=>`<option>${p}</option>`).join('');
+      refreshDatalists();
+      applyRowFilter();
+    }
+
+    async function fetchPaycycles(){
+      const r = await fetch('/api/paycycles');
+      const js = await r.json();
+      PAYCYCLES = js.filter(p=>p.paycycle);
+      const sel = $('#paycycleSel');
+      sel.innerHTML = PAYCYCLES.map(p=>`<option value="${p.paycycle}">${p.paycycle}</option>`).join('');
+      if (PAYCYCLES.length){
+        sel.value = PAYCYCLES[PAYCYCLES.length-1].paycycle;
+        onPaycycleChange();
+      }
+    }
+
+    function onPaycycleChange(){
+      const v = $('#paycycleSel').value;
+      const p = PAYCYCLES.find(x=>x.paycycle===v) || {};
+      $('#paycycleStart').value = p.start_date || '';
+      $('#paycycleEnd').value   = p.end_date || '';
+    }
+
+    // ---------- Grid ops ----------
+    function addRow(container, date) {
+      const row = document.createElement('div'); row.className = 'entry-row';
+      row.innerHTML = `
+        <input name="date"   type="hidden" value="${date}">
+        <input name="trn"    placeholder="TRN"     list="trnSuggestions">
+        <input name="id"     placeholder="ID"      list="idSuggestions">
+        <input name="name"   placeholder="Name"    list="nameSuggestions">
+        <input name="unit"   placeholder="Unit"    list="unitSuggestions" readonly>
+        <input name="paygroup" placeholder="Paygroup" list="paygroupSuggestions" readonly>
+        <input name="grade"  placeholder="Grade"   readonly>
+        <input name="hours"  type="number" step="0.1" placeholder="Hours">
+        <button type="button" class="fetch">Fetch Info</button>
+        <span class="result">Rate: - | Pay: -</span>
+        <button type="button" class="rm">Remove</button>
+      `.trim();
+
+      const hoursInput = row.querySelector('input[name="hours"]');
+      if (hoursInput) {
+        const dayOfWeek = new Date(date + 'T00:00').getDay();
+        hoursInput.value = (dayOfWeek === 0 || dayOfWeek === 6) ? 24 : 16;
+      }
+
+      row.querySelector('.rm').onclick = () => row.remove();
+      row.querySelector('.fetch').onclick = () => fetchRow(row);
+
+      ['trn','id','name'].forEach(field => {
+        const inp = row.querySelector(`[name=${field}]`);
+        inp.onchange = ev => {
+          const v = ev.target.value.trim().toLowerCase();
+          const m = EMPLOYEES.find(c => (c[field]||'').toLowerCase() === v);
+          if (m) populateRowFromEmployee(row, m);
+        };
+      });
+
+      container.appendChild(row);
+      applyRowFilter();
+      return row;
+    }
+
+    function ensureMonthUI(isoYYYYMM){
+      const cont = $('#rosterContainer'); cont.innerHTML='';
+      const [y, mo] = isoYYYYMM.split('-').map(Number);
+      const days = new Date(y, mo, 0).getDate();
+      for (let d=1; d<=days; d++){
+        const iso = new Date(y, mo-1, d).toISOString().slice(0,10);
+        const [h, box, btn] = buildDay(iso);
+        cont.append(h, box, btn);
+      }
+    }
+
+    async function fetchRow(row){
+    const trn   = row.querySelector('[name=trn]').value.trim();
+    const hours = parseFloat(row.querySelector('[name=hours]').value||'0')||0;
+    const date  = row.querySelector('[name=date]').value;
+    const unit  = row.querySelector('[name=unit]').value;
+
+    if (!trn || !hours) {
+      alert('Enter TRN & Hours');
+      return;
+    }
+
+    // show small inline spinner on the row
+    const resultEl = row.querySelector('.result');
+    const prevTxt  = resultEl.textContent;
+    resultEl.textContent = 'Fetching…';
+
+    try {
+      const payload = { trn, date, hours, unit };
+      const res = await fetch('/roster/api/fetch_info', {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json' },
+        body: JSON.stringify(payload) // ← make sure this line has BOTH ) and ;
+      });
+
+      // If server responded with error, try to read text to show useful info
+      if (!res.ok) {
+        const text = await res.text();
+        console.error('fetch_info failed:', res.status, text);
+        resultEl.textContent = prevTxt;
+        alert(`Server error ${res.status}: ${text.slice(0,500)}`);
+        return;
+      }
+
+      // Try parse JSON safely
+      let d;
+      try {
+        d = await res.json();
+      } catch (e) {
+        const text = await res.text().catch(()=>'(no body)');
+        console.error('JSON parse error:', e, text);
+        resultEl.textContent = prevTxt;
+        alert('Unexpected response from server (not JSON). Check server logs.');
+        return;
+      }
+
+      if (!d || d.error) {
+        console.warn('API returned error:', d && d.error);
+        resultEl.textContent = prevTxt;
+        alert(d?.error || 'Unknown error from server.');
+        return;
+      }
+
+      // Expected shape: { day, rate, pay, grade, unit? }
+      const day   = d.day ?? '';
+      const rate  = Number(d.rate ?? 0);
+      const pay   = Number(d.pay  ?? 0);
+      const grade = d.grade ?? '';
+
+      resultEl.textContent = `${day}: Rate ${rate} | Pay ${pay.toFixed ? pay.toFixed(2) : pay}`;
+
+      row.dataset.rate = String(rate);
+      row.dataset.pay  = String(pay);
+      row.dataset.day  = day;
+
+      row.querySelector('[name=grade]').value = grade;
+      if (!unit && d.unit) row.querySelector('[name=unit]').value = d.unit;
+
+      // backfill paygroup if empty
+      if (!row.querySelector('[name=paygroup]').value) {
+        const emp = EMPLOYEES.find(e => e.trn===trn || e.id===row.querySelector('[name=id]').value);
+        if (emp) row.querySelector('[name=paygroup]').value = emp.paygroup || '';
+      }
+    } catch (err) {
+      console.error('Network/JS error calling fetch_info:', err);
+      resultEl.textContent = prevTxt;
+      alert('Failed to reach server. Check network/console.');
+    }
+  }
+
+    async function calcAll(){
+      const rows = $$('.entry-row');
+      if (!rows.length) return;
+      $('#spinner').style.display='inline';
+      for (const r of rows){ await fetchRow(r); }
+      $('#spinner').style.display='none';
+    }
+
+    // ---------- Export ----------
+    function aggregateRows(){
+      const groups = {};
+      $$('.entry-row').forEach(r=>{
+        if (r.style.display==='none') return;
+
+        const trn = r.querySelector('[name=trn]').value.trim();
+        const id  = r.querySelector('[name=id]').value.trim();
+        const name= r.querySelector('[name=name]').value.trim();
+        const unit= r.querySelector('[name=unit]').value.trim();
+        const date= r.querySelector('[name=date]').value;
+        const hrs = parseFloat(r.querySelector('[name=hours]').value||'0')||0;
+
+        const rate = parseFloat(r.dataset.rate||'0')||0;
+        const pay  = parseFloat(r.dataset.pay||'0')||0;
+        const day  = r.dataset.day || '';
+
+        const dayType = (day==='Saturday') ? 'Saturday' :
+                        (day==='Sunday' || day.includes('PH')) ? 'Sunday & PH' : 'Weekday';
+        const key = `${trn}|${rate}|${dayType}`;
+
+        if (!groups[key]){
+          groups[key] = { trn, id, name, unit, rate, dayType, hours:0, pay:0, dates:[] };
+        }
+        groups[key].hours += hrs;
+        groups[key].pay   += pay;
+        if (!groups[key].dates.includes(date)) groups[key].dates.push(date);
+      });
+
+      const selPC = $('#paycycleSel').value;
+      const pc = PAYCYCLES.find(p=>p.paycycle===selPC) || {};
+      const paycycleLabel = selPC;
+
+      return Object.values(groups).map(e=>({
+        trn: e.trn,
+        emolumentCode: '1155',
+        allowance: '+',
+        start: pc.start_date || '',
+        end:   pc.end_date   || '',
+        paycycleType: 'M',
+        amount: e.pay.toFixed(2),
+        percentage: '',
+        notes: `Dates: ${e.dates.join(', ')} | Hours: ${e.hours} | Rate: ${e.rate}`,
+        glCode: '',
+        paycycle: paycycleLabel,
+        mda: 'University Hospital of the West Indies',
+        name: e.name,
+        id: e.id,
+        type: 'Rostered Duty',
+        unit: e.unit,
+        hours: e.hours,
+        rate: e.rate
+      }));
+    }
+
+    function exportCSV(){
+      const rows = aggregateRows();
+      if (!rows.length){ alert('No calculated rows to export'); return; }
+      const header = ['TRN','Emolument Code','Allowance/Deduction','Start Date','End Date','Paycycle type','Amount','Percentage','Notes','GL Code','Paycycle','MDA','Name','ID','Type','unit','Hours','Rate'];
+      const csv = [header.join(',')].concat(
+        rows.map(e=>[
+          e.trn, e.emolumentCode, e.allowance, e.start, e.end, e.paycycleType,
+          e.amount, e.percentage, `"${e.notes}"`, e.glCode, e.paycycle, e.mda,
+          e.name, e.id, e.type, e.unit, e.hours, e.rate
+        ].join(','))
+      ).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='roster.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ---------- Save/Restore Draft (ENTIRE GRID) ----------
+    function serializeGrid(){
+      return $$('.entry-row').map(r=>({
+        date: r.querySelector('[name=date]').value,
+        trn:  r.querySelector('[name=trn]').value,
+        id:   r.querySelector('[name=id]').value,
+        name: r.querySelector('[name=name]').value,
+        unit: r.querySelector('[name=unit]').value,
+        paygroup: r.querySelector('[name=paygroup]').value,
+        grade: r.querySelector('[name=grade]').value,
+        hours: r.querySelector('[name=hours]').value,
+        _rate: r.dataset.rate || null,
+        _pay:  r.dataset.pay  || null,
+        _day:  r.dataset.day  || null
+      }));
+    }
+
+    function fillRowFromSaved(row, obj){
+      row.querySelector('[name=trn]').value  = obj.trn || '';
+      row.querySelector('[name=id]').value   = obj.id || '';
+      row.querySelector('[name=name]').value = obj.name || '';
+      row.querySelector('[name=unit]').value = obj.unit || '';
+      row.querySelector('[name=paygroup]').value = obj.paygroup || '';
+      row.querySelector('[name=grade]').value    = obj.grade || '';
+      row.querySelector('[name=hours]').value    = obj.hours || '';
+      if (obj._rate && obj._pay && obj._day){
+        row.dataset.rate = obj._rate; row.dataset.pay = obj._pay; row.dataset.day = obj._day;
+        row.querySelector('.result').textContent = `${obj._day}: Rate ${obj._rate} | Pay ${obj._pay}`;
+      }
+    }
+
+    async function saveDraft(){
+      const draft = {
+        workMonth: $('#workMonth').value,
+        paycycle:  $('#paycycleSel').value,
+        unitFilter: $('#unitFilter').value,
+        paygroupFilter: $('#paygroupFilter').value,
+        rows: serializeGrid()
+      };
+      const r = await fetch('/roster/api/saveDraft', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ emp_ID: USER_ID, draft })
+      });
+      const js = await r.json().catch(()=>({}));
+      alert(js && js.success ? 'Draft saved!' : ('Draft save failed: ' + (js.error||'')));
+    }
+
+    async function restoreDraft(){
+      const r = await fetch(`/roster/api/getDraft?emp_ID=${encodeURIComponent(USER_ID)}`);
+      if (r.status!==200) { alert('No draft found'); return; }
+      const js = await r.json();
+      if (!js) { alert('No draft'); return; }
+
+      if (js.workMonth) $('#workMonth').value = js.workMonth;
+      if (js.paycycle)  $('#paycycleSel').value = js.paycycle;
+      if (js.unitFilter) $('#unitFilter').value = js.unitFilter;
+      if (js.paygroupFilter) $('#paygroupFilter').value = js.paygroupFilter;
+      onPaycycleChange();
+
+      const wm = $('#workMonth').value || (js.rows && js.rows[0] ? js.rows[0].date.slice(0,7) : null);
+      if (!wm){ alert('Draft missing work month'); return; }
+      ensureMonthUI(wm);
+
+      (js.rows||[]).forEach(obj=>{
+        const dateISO = obj.date;
+        const box = document.getElementById('entries-'+dateISO);
+        if (!box) return;
+        const row = addRow(box, dateISO);
+        fillRowFromSaved(row, obj);
+      });
+
+      refreshDatalists();
+      applyRowFilter();
+      await calcAll();
+    }
+
+    async function reloadCaches(){
+      await fetch('/roster/api/reload', {method:'POST'});
+      await fetchSuggestions();
+    }
+
+    // ---------- CSV IMPORT / REPOPULATE ----------
+    document.getElementById('btnImport').addEventListener('click', () => {
+      document.getElementById('importCsv').click();
+    });
+    document.getElementById('importCsv').addEventListener('change', async (e)=>{
+      const f = e.target.files?.[0]; if(!f) return;
+      try{
+        const text = await f.text();
+        const rows = parseCsvToObjects(text);
+        await importRosterRows(rows);
+        alert('Import complete.');
+      } catch(err){
+        console.error(err); alert('Import failed: '+err.message);
+      } finally { e.target.value = ''; }
+    });
+
+    function parseCsvToObjects(csvText){
+      if (csvText.charCodeAt(0)===0xFEFF) csvText = csvText.slice(1); // strip BOM
+      const out = []; let row=[], field='', inQ=false;
+      const pushF=()=>{ row.push(field); field=''; }, pushR=()=>{ out.push(row); row=[]; };
+      for (let i=0;i<csvText.length;i++){
+        const c=csvText[i];
+        if (inQ){
+          if (c==='"' && csvText[i+1]==='"'){ field+='"'; i++; continue; }
+          if (c==='"' ){ inQ=false; continue; }
+          field+=c; continue;
+        }
+        if (c==='\"'){ inQ=true; continue; }
+        if (c===','){ pushF(); continue; }
+        if (c==='\r'){ continue; }
+        if (c==='\n'){ pushF(); pushR(); continue; }
+        field+=c;
+      }
+      if (field!=='' || row.length) { pushF(); pushR(); }
+      if (!out.length) return [];
+      const header = out.shift().map(normalizeHeader);
+      return out
+        .filter(r => r.some(v => (v||'').trim()!==''))
+        .map(r => Object.fromEntries(header.map((h,i)=>[h,(r[i]??'').trim()])));
+    }
+
+    // Notes parser supports both new and old formats
+    function parseNotes(notes) {
+      const out = { dates: [], perDayHours: null, totalHours: null, rate: null };
+      const s = String(notes || '');
+
+      // capture Date(s) block but stop before Unit/Hours/Rate or end
+      const datesM = s.match(/Date\(s\)\s*:\s*([\s\S]*?)(?=\bUnit\b|\bHours?\b|\bRate@?\b|$)/i);
+      if (datesM) {
+        out.dates = datesM[1]
+          .split(/[|,]/)
+          .map(x => x.replace(/[^\d\/\-]/g,''))
+          .map(normalizeDate)
+          .filter(Boolean);
+      }
+
+      const hoursNew = s.match(/\bHours?\s*:\s*([0-9]+(?:\.[0-9]+)?)/i);
+      if (hoursNew) out.perDayHours = parseFloat(hoursNew[1]);
+
+      const unitM = s.match(/\bUnit\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*hrs?/i);
+      if (unitM) out.totalHours = parseFloat(unitM[1]);
+
+      const rateM = s.match(/\bRate@?\s*:\s*\$?\s*([0-9]+(?:\.[0-9]+)?)/i);
+      if (rateM) out.rate = parseFloat(rateM[1]);
+
+      if (!out.perDayHours && out.totalHours != null && out.dates.length > 0) {
+        const each = out.totalHours / out.dates.length;
+        out.perDayHours = Math.round(each * 100) / 100;
+      }
+
+      return out;
+    }
+
+    function ensureDaySection(dateStr){
+      const id = 'entries-' + dateStr;
+      const exists = document.getElementById(id);
+      if (exists) return exists;
+
+      const d = new Date(dateStr + 'T00:00');
+      const dow = d.toLocaleDateString(undefined, { weekday: 'long' });
+
+      const h3 = document.createElement('h3');
+      h3.className = 'day-header';
+      h3.textContent = `${dateStr} (${dow})`;
+
+      const box = document.createElement('div');
+      box.id = id;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn outline';
+      btn.textContent = 'Add Entry';
+      btn.onclick = () => addRow(box, dateStr);
+
+      const cont = document.getElementById('rosterContainer');
+      cont.append(h3, box, btn);
+      return box;
+    }
+
+    function lookupEmployee(trn, id){
+      const byTrn = EMPLOYEES.find(e => (e.trn||'').trim()===String(trn||'').trim());
+      if (byTrn) return byTrn;
+      const byId  = EMPLOYEES.find(e => (e.id||'').trim()===String(id||'').trim());
+      return byId || null;
+    }
+
+    function inferDayType(grade, rate){
+      const g = CLIENT_RATE_TABLE[grade]; if (!g || rate==null) return null;
+      let bestKey=null, bestDiff=1e9;
+      for (const [k,v] of Object.entries(g)){
+        const diff = Math.abs(Number(rate) - Number(v));
+        if (diff < bestDiff){ bestDiff=diff; bestKey=k; }
+      }
+      return (bestKey && bestDiff <= 0.6) ? bestKey : null;
+    }
+
+    function datesForDayType(monthStr, dayType){
+      const [Y,M] = (monthStr||'').split('-').map(Number);
+      if (!Y || !M) return [];
+      const days = new Date(Y, M, 0).getDate();
+      const list=[];
+      for (let d=1; d<=days; d++){
+        const dt = new Date(Y, M-1, d);
+        const dow = dt.getDay(); // 0 Sun .. 6 Sat
+        if (dayType==='Saturday' && dow===6) list.push(ymd(dt));
+        else if (dayType==='Sunday & PH' && dow===0) list.push(ymd(dt));
+        else if (dayType==='Weekday' && dow>=1 && dow<=5) list.push(ymd(dt));
+      }
+      return list;
+    }
+
+    function splitHoursAcrossDates(totalHours, dates, dayType){
+      const per = (dayType==='Weekday') ? 16 : 24;
+      const need = Math.max(1, Math.round((totalHours || 0)/per));
+      const chosen = dates.slice(0, need);
+      const out = [];
+      let remaining = Number(totalHours || 0);
+      chosen.forEach((ds, i) => {
+        const h = (i < chosen.length-1) ? Math.min(per, remaining) : remaining;
+        out.push({ date: ds, hours: Number(h.toFixed(2)) });
+        remaining = Math.max(0, remaining - per);
+      });
+      return out;
+    }
+
+    async function importRosterRows(csvRows){
+      if (!csvRows?.length) throw new Error('No rows in CSV');
+
+      // normalize headers
+      const rows = csvRows.map(r => {
+        const o={}; Object.keys(r).forEach(k => o[k.toLowerCase()] = r[k]); return o;
+      });
+
+      // set paycycle fields
+      const first = rows[0] || {};
+      const startText = pick(first, ['start date','start']);
+      const endText   = pick(first,   ['end date','end']);
+      const pcText    = pick(first,   ['paycycle']); // "June 2025" etc.
+
+      const startGuess = parseDateFlex(startText) || firstOfPaycycle(pcText);
+      const endGuess   = parseDateFlex(endText);
+      if (startGuess) $('#paycycleStart').value = ymd(startGuess);
+      if (endGuess)   $('#paycycleEnd').value   = ymd(endGuess);
+
+      // target work month
+      const monthStr = $('#workMonth').value || (startGuess ? ymd(startGuess).slice(0,7) : '');
+
+      $('#spinner').style.display='inline';
+
+      for (const r of rows){
+        const trn  = pick(r, ['trn']);
+        const id   = pick(r, ['id']);
+        const name = pick(r, ['name']);
+        const unit = pick(r, ['unit']);
+        const notes= pick(r, ['notes']);
+        const parsed = parseNotes(notes); // {dates[], perDayHours, totalHours, rate}
+
+        const emp = lookupEmployee(trn, id) || { grade: '' };
+
+        if (parsed.dates.length){
+          // one row per date
+          const hoursPer = (parsed.perDayHours!=null) ? parsed.perDayHours : '';
+          for (const ds of parsed.dates){
+            const box = ensureDaySection(ds);
+            const row = addRow(box, ds);
+            row.querySelector('[name=trn]').value  = trn || '';
+            row.querySelector('[name=id]').value   = id  || '';
+            row.querySelector('[name=name]').value = name|| '';
+            if (unit) row.querySelector('[name=unit]').value = unit;
+            if (hoursPer!=='') row.querySelector('[name=hours]').value = hoursPer;
+            await fetchRow(row);
+          }
+        } else {
+          // no dates in notes → infer daytype and split total hours across month dates
+          const totalHours = (parsed.totalHours!=null) ? parsed.totalHours : toNum(pick(r, ['hours'])) || 0;
+          const rateVal    = (parsed.rate!=null) ? parsed.rate : toNum(pick(r, ['rate']));
+
+          if (!monthStr){
+            const fallback = startGuess || new Date();
+            const ds = ymd(fallback);
+            const box = ensureDaySection(ds);
+            const row = addRow(box, ds);
+            row.querySelector('[name=trn]').value  = trn || '';
+            row.querySelector('[name=id]').value   = id  || '';
+            row.querySelector('[name=name]').value = name|| '';
+            if (unit) row.querySelector('[name=unit]').value = unit;
+            if (totalHours) row.querySelector('[name=hours]').value = String(totalHours);
+            const result = row.querySelector('.result');
+            const payTxt = rateVal && totalHours ? (rateVal*totalHours).toFixed(2) : '-';
+            result.textContent = `Imported: Rate ${rateVal ?? '-'} | Pay ${payTxt}`;
+            continue;
+          }
+
+          const grade = emp.grade || '';
+          const dt = inferDayType(grade, rateVal) || 'Weekday';
+          const monthDates = datesForDayType(monthStr, dt);
+          const splits = splitHoursAcrossDates(totalHours, monthDates, dt);
+
+          for (const s of splits){
+            const box = ensureDaySection(s.date);
+            const row = addRow(box, s.date);
+            row.querySelector('[name=trn]').value  = trn || '';
+            row.querySelector('[name=id]').value   = id  || '';
+            row.querySelector('[name=name]').value = name|| '';
+            if (unit) row.querySelector('[name=unit]').value = unit;
+            if (s.hours) row.querySelector('[name=hours]').value = String(s.hours);
+            await fetchRow(row);
+          }
+        }
+      }
+
+      $('#spinner').style.display='none';
+      applyRowFilter();
+    }
+
+    // ---------- Wire up ----------
+    window.addEventListener('DOMContentLoaded', async ()=>{
+      $('#workMonth').value = lastMonthValueISO();
+
+      await Promise.all([fetchSuggestions(), fetchPaycycles()]);
+      onPaycycleChange();
+
+      $('#paycycleSel').addEventListener('change', onPaycycleChange);
+      $('#unitFilter').addEventListener('change', ()=>{ refreshDatalists(); applyRowFilter(); });
+      $('#paygroupFilter').addEventListener('change', ()=>{ refreshDatalists(); applyRowFilter(); });
+
+      $('#btnGenerate').addEventListener('click', ()=>ensureMonthUI($('#workMonth').value));
+      $('#btnCalcAll').addEventListener('click', calcAll);
+      $('#btnExport').addEventListener('click', exportCSV);
+      $('#btnReload').addEventListener('click', async ()=>{ await fetch('/roster/api/reload',{method:'POST'}); await fetchSuggestions(); });
+
+      $('#saveDraft').addEventListener('click', async ()=>{
+        const draft = {
+          workMonth: $('#workMonth').value,
+          paycycle:  $('#paycycleSel').value,
+          unitFilter: $('#unitFilter').value,
+          paygroupFilter: $('#paygroupFilter').value,
+          rows: serializeGrid()
+        };
+        const r = await fetch('/roster/api/saveDraft', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ emp_ID: USER_ID, draft })
+        });
+        const js = await r.json().catch(()=>({}));
+        alert(js && js.success ? 'Draft saved!' : ('Draft save failed: ' + (js.error||'')));
+      });
+
+      $('#loadDraft').addEventListener('click', restoreDraft);
+
+      // Optional auto-restore (comment out if not desired)
+      if (AUTO_RESTORE) {
+  try { await restoreDraft(); } catch (e) { console.warn('Draft restore skipped:', e); }
+}
+
+    });
+  </script>
+</body>
+</html>

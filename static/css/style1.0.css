@@ -1,0 +1,143 @@
+/* =========================
+   Light theme + blue top bar
+   ========================= */
+   :root{
+    /* Brand / primary blues */
+    --primary-600: #2563eb;   /* blue-600 */
+    --primary-700: #1d4ed8;   /* blue-700 */
+    --primary-800: #1e40af;   /* blue-800 */
+  
+    /* Surfaces & text */
+    --bg:           #f8fafc;  /* page background (very light) */
+    --surface:      #ffffff;  /* cards, tables */
+    --surface-2:    #f9fafb;  /* secondary surface */
+    --table-stripe: #f5f7ff;  /* very subtle row stripe */
+    --table-border: #e5e7eb;  /* light gray borders */
+    --text:         #0f172a;  /* slate-900 */
+    --muted:        #64748b;  /* slate-500 */
+  }
+  
+  /* Page */
+  html, body { background: var(--bg); color: var(--text); }
+  
+  /* ---------- Top bar ---------- */
+  .topbar, #topbar, header.app-header{
+    background: linear-gradient(0deg, var(--primary-700), var(--primary-600));
+    color: #fff;
+    border-bottom: 1px solid rgba(0,0,0,.06);
+  }
+  .topbar .brand, #topbar .brand{ font-weight: 700; letter-spacing:.2px; }
+  .topbar a, #topbar a{ color:#fff; opacity:.95; text-decoration:none; }
+  .topbar a:hover{ opacity:1; text-decoration:underline; }
+  
+  /* ---------- Buttons ---------- */
+  .btn, button.primary{
+    background: var(--primary-600);
+    color:#fff;
+    border:1px solid var(--primary-700);
+    border-radius:10px;
+    padding:.55rem .9rem;
+    font-weight:600;
+  }
+  .btn:hover, button.primary:hover{ background: var(--primary-700); }
+  button.secondary, .btn.secondary{
+    background:#fff;
+    color: var(--primary-700);
+    border:1px solid var(--primary-600);
+  }
+  button.secondary:hover{ background:#f0f6ff; }
+  
+  /* ---------- Cards / containers ---------- */
+  .card, .table-wrap, .panel {
+    background: var(--surface);
+    border:1px solid var(--table-border);
+    border-radius:12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  
+  /* ---------- Tables ---------- */
+  table{
+    width:100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--surface);
+  }
+  thead th{
+    position: sticky; top:0; z-index:1;
+    background:#eef2ff;             /* pale blue header */
+    color:#1e293b;
+    border-bottom:1px solid var(--table-border);
+    text-align:left;
+    padding:10px 12px;
+  }
+  tbody tr:nth-child(even){ background: var(--table-stripe); }
+  tbody tr:hover{ background:#e9f2ff; }
+  td, th{ padding:10px 12px; border-bottom:1px solid var(--table-border); }
+  
+  /* Inputs inside table cells */
+  td input, td select{
+    width:100%;
+    background:#fff;
+    color:var(--text);
+    border:1px solid #e2e8f0;
+    border-radius:8px;
+    padding:6px 8px;
+  }
+  td input[readonly]{
+    background:#f8fafc;
+    color:#475569;
+  }
+  
+  /* Small row counter badge */
+  .badge{
+    background:#eff6ff;
+    color:#1e40af;
+    border:1px solid #bfdbfe;
+    border-radius:999px;
+    padding:.15rem .5rem;
+    font-size:.75rem;
+  }
+  
+  /* Date chips */
+  .chip{
+    display:inline-flex; align-items:center; gap:.35rem;
+    background:#eef2ff; color:#1e3a8a;
+    border:1px solid #c7d2fe;
+    border-radius:999px; padding:.2rem .5rem; margin:.15rem;
+    font-size:.8rem;
+  }
+  .chip button{
+    background:transparent; border:0; color:#1e3a8a; cursor:pointer; padding:0 2px;
+  }
+  
+  /* ---------- Modal ---------- */
+  .modal .content, #ot-modal .content, #session-modal .content{
+    background: var(--surface);
+    border:1px solid var(--table-border);
+    border-radius:14px;
+    box-shadow: 0 10px 30px rgba(2,6,23,.18);
+  }
+  .modal .header{ border-bottom:1px solid var(--table-border); }
+  .modal .footer{ border-top:1px solid var(--table-border); }
+  
+  /* Calendar grid (OT & Sessions) */
+  .calendar, #ot-cal, #sess-cal{
+    background:#fff;
+    border:1px solid var(--table-border);
+    border-radius:10px; padding:8px;
+  }
+  .calendar .dow{ color:var(--muted); font-weight:600; }
+  .calendar .day, #ot-cal .day, #sess-cal .day{
+    border:1px solid transparent;
+    border-radius:8px;
+    background:#fff;
+  }
+  .calendar .day:hover{ background:#f1f5ff; }
+  .calendar .day.selected{ background:#dbeafe; border-color:#bfdbfe; }
+  
+  /* Toasts */
+  .toast{
+    background:#0b63f3; color:#fff; border:1px solid rgba(0,0,0,.05);
+    box-shadow:0 6px 20px rgba(37,99,235,.25);
+  }
+  

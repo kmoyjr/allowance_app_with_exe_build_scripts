@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Import Preview{% endblock %}
+{% block content %}
+<h2>Preview</h2>
+<p class="muted">If this looks right, choose a workspace ID and commit.</p>
+
+<form method="post" action="{{ url_for('admin_import_commit') }}">
+  <label>Workspace ID</label>
+  <input type="text" name="ws_id" value="import_{{ (now() if false) or '' }}">
+  <input type="hidden" name="rows_json" value='{{ raw|tojson }}'>
+  <button type="submit">Commit to workspace</button>
+  <a class="button-link" href="{{ url_for('admin_import') }}">Back</a>
+</form>
+
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr><th>Emp ID</th><th>TRN</th><th>Name</th><th>Type</th><th>Hours</th><th>Occur</th><th>Rate</th><th>Amount</th><th>Non-Calc</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.emp_id }}</td><td>{{ r.trn }}</td><td>{{ r.name }}</td><td>{{ r.allowance_type }}</td>
+        <td>{{ r.hours }}</td><td>{{ r.occurrences }}</td><td>{{ r.rate }}</td>
+        <td>{{ r.amount }}</td><td>{{ r.non_calc_amount }}</td><td>{{ r.notes }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

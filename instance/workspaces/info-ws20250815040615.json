@@ -1,0 +1,42 @@
+{
+  "rows": [
+    {
+      "emp_id": "PI048",
+      "trn": "113640056",
+      "name": "Latoya Victoria Irving-Bingham",
+      "base_rate": "3629.85",
+      "allowance_type": "EN009",
+      "hours": "",
+      "occurrences": "6",
+      "rate": "1170.00",
+      "amount": "7020.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": []
+    },
+    {
+      "emp_id": "PC711",
+      "trn": "113883986",
+      "name": "Alister Jermaine Carvalho",
+      "base_rate": "4646.52",
+      "allowance_type": "",
+      "hours": "",
+      "occurrences": "",
+      "rate": "",
+      "amount": "",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": []
+    }
+  ],
+  "meta": {
+    "work_total_ms": 1965925,
+    "paycycle": "",
+    "work_last_saved_at": "2025-08-15T04:39:55.433Z",
+    "last_unload": 1755232795433,
+    "server_saved_at": "2025-08-14T23:39:55-05:00",
+    "server_saved_by": "info@inovotechjm.com"
+  }
+}

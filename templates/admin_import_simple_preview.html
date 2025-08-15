@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Simple Import Preview{% endblock %}
+{% block content %}
+<h2>Preview</h2>
+<form method="post" action="{{ url_for('admin_import_simple_commit') }}">
+  <label>Workspace ID</label>
+  <input type="text" name="ws_id" value="simple_{{ (now() if false) or '' }}">
+  <input type="hidden" name="rows_json" value='{{ raw|tojson }}'>
+  <button type="submit">Commit to workspace</button>
+  <a class="button-link" href="{{ url_for('admin_import_simple') }}">Back</a>
+</form>
+
+<div class="table-wrapper">
+  <table>
+    <thead><tr><th>Emp ID</th><th>TRN</th><th>Name</th><th>Allowance Type</th><th>Non-Calculated Amount</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.emp_id }}</td>
+        <td>{{ r.trn }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ r.allowance_type }}</td>
+        <td>{{ r.non_calc_amount }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

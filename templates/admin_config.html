@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Admin · Settings{% endblock %}
+{% block content %}
+<h2>Settings</h2>
+<form method="post">
+  <label>Autosave interval (minutes)</label>
+  <input type="number" name="autosave_minutes" min="1" max="120" value="{{ cfg.autosave_minutes }}">
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

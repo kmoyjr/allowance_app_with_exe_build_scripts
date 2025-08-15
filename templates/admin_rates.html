@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Admin · Rates{% endblock %}
+{% block content %}
+<h2>Rates</h2>
+
+<form class="toolbar" method="get" action="{{ url_for('admin_rates') }}">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by Employee ID or rate">
+  <button type="submit">Search</button>
+  {% if q %}<a class="button-link" href="{{ url_for('admin_rates') }}">Clear</a>{% endif %}
+  <form class="upload-inline" action="{{ url_for('upload_rates') }}" method="post" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".csv" required>
+    <button type="submit">Upload CSV</button>
+  </form>
+</form>
+
+<h3>Add rates row</h3>
+<div class="inline-add">
+  <input id="rate-new-id" placeholder="Employee ID">
+  <input id="rate-new-10" placeholder="Rate 10">
+  <input id="rate-new-11" placeholder="Rate 11">
+  <button id="rate-add-btn">Add</button>
+</div>
+
+<div class="table-wrapper">
+  <table id="rate-table">
+    <thead><tr><th>Employee ID</th><th>Rate 10</th><th>Rate 11</th></tr></thead>
+    <tbody>
+      {% for r in rates %}
+      <tr data-id="{{ r['Employee ID'] }}">
+        <td>{{ r['Employee ID'] }}</td>
+        <td><input class="rate-edit" data-field="Rate 10" value="{{ r['Rate 10'] }}"></td>
+        <td><input class="rate-edit" data-field="Rate 11" value="{{ r['Rate 11'] }}"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin_rates.js') }}"></script>
+{% endblock %}

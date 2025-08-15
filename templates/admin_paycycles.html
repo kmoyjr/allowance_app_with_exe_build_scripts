@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Admin · Paycycles{% endblock %}
+{% block content %}
+<h2>Paycycles</h2>
+
+<form class="toolbar upload-inline" action="{{ url_for('upload_paycycles') }}" method="post" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".csv" required>
+  <button type="submit">Upload CSV</button>
+</form>
+
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Paycycle</th><th>Start Date</th><th>End Date</th><th>Paycycle Type</th>
+        <th>Year</th><th>Periodicity</th><th>Month</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in paycycles %}
+      <tr>
+        <td>{{ p['Paycycle'] }}</td><td>{{ p['Start Date'] }}</td><td>{{ p['End Date'] }}</td>
+        <td>{{ p['Paycycle Type'] }}</td><td>{{ p['Year'] }}</td><td>{{ p['Periodicity'] }}</td><td>{{ p['Month'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

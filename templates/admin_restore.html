@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Restore from Audit{% endblock %}
+{% block content %}
+
+<h1>Restore Workspace from Audit</h1>
+
+<p class="muted">This rebuilds a workspace from audit log rows where we recorded each “add row” as JSON.</p>
+
+<form method="post" class="card" style="max-width:780px; padding:1rem;">
+  <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+    <label>From Workspace (exact)
+      <select name="ws_key">
+        <option value="">(any)</option>
+        {% for k in ws_keys %}
+          <option value="{{k}}">{{k}}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>User (optional)
+      <select name="user">
+        <option value="">(any)</option>
+        {% for u in users %}
+          <option value="{{u}}">{{u}}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>From date
+      <input type="date" name="dfrom">
+    </label>
+
+    <label>To date
+      <input type="date" name="dto">
+    </label>
+  </div>
+
+  <div style="margin-top:12px;">
+    <label>New Workspace ID
+      <input name="ws_id" placeholder="restored_2025..." required>
+    </label>
+  </div>
+
+  <div style="margin-top:16px;">
+    <button class="primary">Restore</button>
+    <a class="secondary" href="{{ url_for('admin_home') }}">Cancel</a>
+  </div>
+</form>
+
+<div class="tip" style="margin-top:16px;">
+  <strong>Tip:</strong> If you know the exact old Workspace ID, pick it in “From Workspace” for a clean 1:1 restore.
+  Otherwise you can restore by user + date range (will combine all matching rows).
+</div>
+
+{% endblock %}

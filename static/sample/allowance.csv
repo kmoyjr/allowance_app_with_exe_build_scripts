@@ -1,0 +1,15 @@
+Allowance Type,Description,Mode,Multiplier,DayRate,ExportCode,PerHourFormula
+ET001,Overtime (Time & Half),per_hour,1.5,,OT1.5,mult_x_base
+ET002,Overtime (Double Time),per_hour,2.0,,OT2.0,mult_x_base
+FT148,ACTING OVERTIME x1.5,per_hour,1.5,,AOT1.5,mult_x_base
+FT149,ACTING OVERTIME x2,per_hour,2.0,,AOT2.0,mult_x_base
+TAXI_S,Taxi (Short Distance),per_day,,800.00,TAXS,
+TAXI_L,Taxi (Long Distance),per_day,,1600.00,TAXL,
+MEAL,Meal Allowance,per_day,,500.00,MEAL,
+ONCALL,On-call stipend (per-hour flat),per_hour,120.00,,ONCALL,mult_only
+NITE,Shift Night Premium (per-hour flat),per_hour,50.00,,NITE,mult_only
+TRAVEL_S,Travel (Short Distance),per_day,,1200.00,TRVS,
+TRAVEL_L,Travel (Long Distance),per_day,,2400.00,TRVL,
+SP1,Shift Premium 1 (per-hour flat),per_hour,30.00,,SP1,mult_only
+SP2,Shift Premium 2 (per-hour flat),per_hour,60.00,,SP2,mult_only
+NMD,Night Meal Duty,per_day,,900.00,NMD,

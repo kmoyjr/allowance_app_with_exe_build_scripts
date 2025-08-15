@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Entry · Allowance App{% endblock %}
+
+{% block content %}
+<h2>Emolument Entry</h2>
+<button type="button" class="btn btn-primary"
+        onclick="window.location.href='/roster'">Click Here to Calculate Rostered Duty</button>
+
+
+
+
+<section class="toolbar">
+  <div class="stack">
+    <label>Workspace ID</label>
+    <input id="ws-id" type="text" value="{{ default_ws }}">
+  </div>
+  <div class="stack">
+    <label>Paycycle</label>
+    <select id="paycycle-select"></select>
+  </div>
+  <div class="filters-row" style="display:flex; gap:.75rem; flex-wrap:wrap; align-items:end; margin:.5rem 0 1rem;">
+    <div>
+      <label>Filter Unit</label>
+      <select id="filter-unit"><option value="">(All Units)</option></select>
+    </div>
+    <div>
+      <label>Filter Paygroup</label>
+      <select id="filter-paygroup"><option value="">(All Paygroups)</option></select>
+    </div>
+  </div>
+  
+  <div class="stack">
+    <label>Autosave</label>
+    <span id="autosave-status" class="muted">idle</span>
+  </div>
+  <div class="actions">
+    <button id="btn-load">Load</button>
+    <button id="btn-save">Save</button>
+    <button id="btn-add-rows" title="Add up to 10 rows">+10 Rows</button>
+    <a class="button-link" id="btn-summary" href="#" target="_blank">Open Summary</a>
+    <a class="button-link" id="btn-export" href="#" target="_blank">Export CSV</a>
+  </div>
+
+  <div class="toolbar">
+    <button id="recomputeBtn" type="button" class="btn btn-outline">Recompute</button>
+    <small id="recompute-status" class="text-muted"></small>
+  </div>
+  
+</section>
+
+<div class="table-wrapper">
+  <table id="entry-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Employee ID</th>
+        <th>TRN</th>
+        <th>Name</th>
+        <th>Allowance Type</th>
+        <th>Hours</th>
+        <th>Occurrences</th>
+        <th>Rate (calc)</th>
+        <th>Amount (calc)</th>
+        <th>Non-Calculated Amount</th>
+        <th>Notes</th>
+        <th>OT Dates</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="entry-body">
+      <!-- Rows created by JS up to 2000, reused when blank -->
+    </tbody>
+  </table>
+</div>
+
+<!-- Acting Overtime Modal -->
+<div id="ot-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3>Overtime Details</h3>
+    <p class="muted">For FT148/FT149 Acting Overtime, provide acting salary and dates. You can also add Taxi/Meal items. For On Call just select the days</p>
+
+    <div class="grid-2">
+      <div>
+        <label>Acting Salary</label>
+        <input id="ot-acting-salary" type="number" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <div>
+        <label>Hours</label>
+        <input id="ot-hours" type="number" step="0.01" min="0" placeholder="0">
+      </div>
+    </div>
+
+    <div class="stack">
+        <label>Overtime Dates</label>
+        <div class="calendar-toolbar">
+          <button id="cal-prev" type="button" class="secondary" title="Previous month">◀</button>
+          <span id="cal-label" class="muted" style="min-width:160px;display:inline-block;text-align:center"></span>
+          <button id="cal-next" type="button" class="secondary" title="Next month">▶</button>
+        </div>
+        <div id="ot-cal" class="calendar"></div>
+        <div id="ot-date-chips" class="chips"></div>
+      </div>
+      
+
+    <fieldset class="stack">
+      <legend>Additional emoluments (optional)</legend>
+      <label><input type="checkbox" id="ot-ask-taxi-short"> Taxi (Short)</label>
+      <label><input type="checkbox" id="ot-ask-taxi-long"> Taxi (Long)</label>
+      <label><input type="checkbox" id="ot-ask-meal"> Meal</label>
+
+      <!-- NEW -->
+  <hr style="border-color: var(--border); border-width: 0 0 1px; margin: .35rem 0;">
+  <label><input type="checkbox" id="ot-ask-travel-short"> Travel (Short)</label>
+  <label><input type="checkbox" id="ot-ask-travel-long"> Travel (Long)</label>
+
+  <hr style="border-color: var(--border); border-width: 0 0 1px; margin: .35rem 0;">
+  <label><input type="checkbox" id="ot-ask-sp1"> Shift Premium 1</label>
+  <label><input type="checkbox" id="ot-ask-sp2"> Shift Premium 2</label>
+
+  <hr style="border-color: var(--border); border-width: 0 0 1px; margin: .35rem 0;">
+  <label><input type="checkbox" id="ot-ask-nmd"> Night Meal Duty</label>
+
+  <small class="muted">
+    Checked items create separate rows. Per-day items use the number of selected OT dates as occurrences.
+    Per-hour items use the OT hours you enter above.
+  </small>
+      <small class="muted">Checked items will create separate rows (occurrences = #dates).</small>
+    </fieldset>
+
+    <div class="actions end">
+      <button id="ot-cancel" type="button" class="secondary">Cancel</button>
+      <button id="ot-apply" type="button">Apply</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Sessions Modal -->
+<div id="session-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Session Details</h3>
+      <div class="grid-2">
+        <div>
+          <label>Hours per date</label>
+          <input id="sess-hours" type="number" step="0.25" min="0" placeholder="0">
+        </div>
+        <div>
+          <label>Classification (auto)</label>
+          <input id="sess-class" type="text" readonly>
+        </div>
+      </div>
+  
+      <div class="stack" style="margin-top:.5rem">
+        <div class="calendar-toolbar">
+          <button id="sess-prev" type="button" class="secondary">◀</button>
+          <span id="sess-label" class="muted" style="min-width:160px;display:inline-block;text-align:center"></span>
+          <button id="sess-next" type="button" class="secondary">▶</button>
+        </div>
+        <div id="sess-cal" class="calendar"></div>
+        <div id="sess-chips" class="chips"></div>
+      </div>
+  
+      <div class="actions end">
+        <button id="sess-cancel" type="button" class="secondary">Cancel</button>
+        <button id="sess-apply" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+  
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    window._USER = {{ {
+      "email": current_user.email,
+      "name": current_user.name
+    } | tojson | safe }};
+
+    // ✅ Add this line to support autosave
+    window.DEFAULT_WS = "{{ default_ws }}";
+  </script>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}
+

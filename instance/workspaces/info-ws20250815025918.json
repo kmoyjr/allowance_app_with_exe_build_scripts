@@ -1,0 +1,217 @@
+{
+  "rows": [
+    {
+      "emp_id": "PN152",
+      "trn": "102203911",
+      "name": "Barbian De'Cordeana Nembhard",
+      "base_rate": "3629.85",
+      "allowance_type": "ET001",
+      "hours": "56",
+      "occurrences": "",
+      "rate": "5444.77",
+      "amount": "304907.40",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-13",
+        "2025-08-14"
+      ]
+    },
+    {
+      "emp_id": "PN152",
+      "trn": "102203911",
+      "name": "Barbian De'Cordeana Nembhard",
+      "base_rate": "",
+      "allowance_type": "EN003",
+      "hours": "",
+      "occurrences": "7",
+      "rate": "950.00",
+      "amount": "6650.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-13",
+        "2025-08-14"
+      ]
+    },
+    {
+      "emp_id": "PN152",
+      "trn": "102203911",
+      "name": "Barbian De'Cordeana Nembhard",
+      "base_rate": "",
+      "allowance_type": "EN003",
+      "hours": "",
+      "occurrences": "7",
+      "rate": "950.00",
+      "amount": "6650.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-13",
+        "2025-08-14"
+      ]
+    },
+    {
+      "emp_id": "PN152",
+      "trn": "102203911",
+      "name": "Barbian De'Cordeana Nembhard",
+      "base_rate": "",
+      "allowance_type": "EN007",
+      "hours": "",
+      "occurrences": "7",
+      "rate": "950.00",
+      "amount": "6650.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-13",
+        "2025-08-14"
+      ]
+    },
+    {
+      "emp_id": "PN152",
+      "trn": "102203911",
+      "name": "Barbian De'Cordeana Nembhard",
+      "base_rate": "",
+      "allowance_type": "EN005",
+      "hours": "",
+      "occurrences": "7",
+      "rate": "950.00",
+      "amount": "6650.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-13",
+        "2025-08-14"
+      ]
+    },
+    {
+      "emp_id": "PN152",
+      "trn": "102203911",
+      "name": "Barbian De'Cordeana Nembhard",
+      "base_rate": "",
+      "allowance_type": "EN005",
+      "hours": "",
+      "occurrences": "7",
+      "rate": "950.00",
+      "amount": "6650.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-13",
+        "2025-08-14"
+      ]
+    },
+    {
+      "emp_id": "PN152",
+      "trn": "102203911",
+      "name": "Barbian De'Cordeana Nembhard",
+      "base_rate": "",
+      "allowance_type": "ET036",
+      "hours": "56",
+      "occurrences": "",
+      "rate": "16.65",
+      "amount": "932.40",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-13",
+        "2025-08-14"
+      ]
+    },
+    {
+      "emp_id": "PN152",
+      "trn": "102203911",
+      "name": "Barbian De'Cordeana Nembhard",
+      "base_rate": "",
+      "allowance_type": "ET038",
+      "hours": "56",
+      "occurrences": "",
+      "rate": "25.00",
+      "amount": "1400.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-13",
+        "2025-08-14"
+      ]
+    },
+    {
+      "emp_id": "PN152",
+      "trn": "102203911",
+      "name": "Barbian De'Cordeana Nembhard",
+      "base_rate": "",
+      "allowance_type": "EN009",
+      "hours": "",
+      "occurrences": "7",
+      "rate": "1170.00",
+      "amount": "8190.00",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": [
+        "2025-08-03",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-13",
+        "2025-08-14"
+      ]
+    }
+  ],
+  "meta": {
+    "paycycle": "",
+    "work_last_saved_at": "2025-08-15T03:01:23.371Z",
+    "server_saved_at": "2025-08-14T22:01:23-05:00",
+    "server_saved_by": "info@inovotechjm.com"
+  }
+}

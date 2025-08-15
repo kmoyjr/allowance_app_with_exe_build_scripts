@@ -1,0 +1,101 @@
+{
+  "rows": [
+    {
+      "emp_id": "PM1067",
+      "trn": "112453848",
+      "name": "Renee Simone McKoy",
+      "base_rate": "4106.84",
+      "allowance_type": "",
+      "hours": "",
+      "occurrences": "",
+      "rate": "",
+      "amount": "",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": []
+    },
+    {
+      "emp_id": "PR571",
+      "trn": "113370059",
+      "name": "Reynard St. Michael Hammond",
+      "base_rate": "4106.84",
+      "allowance_type": "",
+      "hours": "",
+      "occurrences": "",
+      "rate": "",
+      "amount": "",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": []
+    },
+    {
+      "emp_id": "PC711",
+      "trn": "113883986",
+      "name": "Alister Jermaine Carvalho",
+      "base_rate": "4646.52",
+      "allowance_type": "",
+      "hours": "",
+      "occurrences": "",
+      "rate": "",
+      "amount": "",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": []
+    },
+    {
+      "emp_id": "PC711",
+      "trn": "113883986",
+      "name": "Alister Jermaine Carvalho",
+      "base_rate": "4646.52",
+      "allowance_type": "",
+      "hours": "",
+      "occurrences": "",
+      "rate": "",
+      "amount": "",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": []
+    },
+    {
+      "emp_id": "PC711",
+      "trn": "113883986",
+      "name": "Alister Jermaine Carvalho",
+      "base_rate": "4646.52",
+      "allowance_type": "",
+      "hours": "",
+      "occurrences": "",
+      "rate": "",
+      "amount": "",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": []
+    },
+    {
+      "emp_id": "PR570",
+      "trn": "114001278",
+      "name": "Cornellia Ann-Marie Riley",
+      "base_rate": "4106.84",
+      "allowance_type": "",
+      "hours": "",
+      "occurrences": "",
+      "rate": "",
+      "amount": "",
+      "non_calc_amount": "",
+      "acting_salary": "",
+      "notes": "",
+      "ot_dates": []
+    }
+  ],
+  "meta": {
+    "paycycle": "",
+    "work_last_saved_at": "2025-08-15T05:23:12.212Z",
+    "server_saved_at": "2025-08-15T00:23:12-05:00",
+    "server_saved_by": "info@inovotechjm.com",
+    "work_total_ms": 13055
+  }
+}

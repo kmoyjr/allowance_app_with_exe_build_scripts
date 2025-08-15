@@ -1,0 +1,9 @@
+{
+  "GCS_BUCKET": "pensionvotes",
+  "SECRET_KEY": "8UUnRVZBdzHDYr2Y78Ms2G7eKFY-kluMLa7VkPKYSsz5NXgbDj2EJ0-MV21aKw7Src3tjc7bkXWLge9vD9Kg3w",
+  "SMTP_HOST": "smtp.gmail.com",
+  "SMTP_PORT": "587",
+  "SMTP_USER": "info@inovotechjm.com",
+  "SMTP_PASS": "tvbw tdeu suct ybuh",
+  "FROM_EMAIL": "info@inovotechjm.com"
+}

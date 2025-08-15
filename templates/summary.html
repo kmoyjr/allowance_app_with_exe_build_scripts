@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Summary · {{ ws_id }}{% endblock %}
+{% block content %}
+<h2>Summary for {{ ws_id }}</h2>
+
+<div class="toolbar">
+  <a class="button-link" href="{{ url_for('summary_csv', ws_id=ws_id) }}">Download summary CSV</a>
+  <a class="button-link" href="{{ url_for('export_csv', ws_id=ws_id) }}">Build export.csv for MYHR+</a>
+  <span class="muted">Work time (tracked): {{ (work_time_ms // 60000) }} min</span>
+</div>
+<div class="toolbar">
+  <button id="recomputeBtn" type="button" class="btn btn-outline">Recompute</button>
+  <small id="recompute-status" class="text-muted"></small>
+</div>
+<script>
+  // expose ws_id to the page JS
+  window.CURRENT_WS_ID = "{{ ws_id }}";
+</script>
+
+<h3>Totals by Employee × Allowance</h3>
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Employee ID</th>
+        <th>Name</th>
+        <th>Allowance</th>
+        <th>Description</th>
+        <th class="num">Last Rate</th>
+        <th class="num">Total Amount</th>
+        <th>Unit</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in summary %}
+      <tr>
+        <td>{{ s.emp_id }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.allowance_type }}</td>
+        <td>{{ s.allowance_desc }}</td>
+        <td class="num">{{ "{:,.2f}".format(s.last_rate|float) }}</td>
+        <td class="num">{{ "{:,.2f}".format(s.total_amount|float) }}</td>
+
+        <td>{{ s.unit }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    
+    <tfoot>
+      <tr><th colspan="4" class="right">Grand Total</th><th class="num">{{ '%.2f'|format(grand_total) }}</th><th></th></tr>
+    </tfoot>
+  </table>
+</div>
+
+<h3>Rows</h3>
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Emp ID</th><th>Name</th><th>Type</th><th>Hours</th><th>Occur</th><th>Rate</th><th>Amount</th><th>Non-Calc</th><th>TRN</th><th>Base</th><th>Acting</th><th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.emp_id }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ r.allowance_type }}</td>
+        <td class="num">{{ r.hours }}</td>
+        <td class="num">{{ r.occurrences }}</td>
+        <td class="num">{{ r.rate }}</td>
+        <td class="num">{{ r.amount }}</td>
+        <td class="num">{{ r.non_calc_amount }}</td>
+        <td>{{ r.trn }}</td>
+        <td class="num">{{ r.base_rate }}</td>
+        <td class="num">{{ r.acting_salary }}</td>
+        <td>{{ r.notes }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
